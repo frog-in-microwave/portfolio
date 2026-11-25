@@ -1,87 +1,81 @@
 @import "tailwindcss";
 
-/* 
- * Colorful & Tactile Modern Theme
- * Deep midnight canvas with vibrant pop accents:
- * Sunny Amber (#F59E0B), Coral/Rose (#F43F5E), Mint (#10B981), Lavender (#8B5CF6), Electric Cyan (#06B6D4)
+/*
+ * Warm Analog Creative Studio Theme (ref2)
+ * Open editorial color-blocking on uncoated cream paper (#FAF1E0)
+ * with deep charcoal (#141312), terracotta (#DD411F), and golden mustard (#E9AD23).
  */
+
+@theme inline {
+  --font-display: var(--font-display), Impact, sans-serif;
+  --font-serif: var(--font-serif), Georgia, serif;
+  --font-sans: var(--font-sans), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+
+  --color-paper: #FAF1E0;
+  --color-paper-bright: #FCF5E4;
+  --color-sand: #E8DDC9;
+  --color-ink: #141312;
+  --color-ink-soft: #201F1B;
+  --color-terracotta: #DD411F;
+  --color-terracotta-deep: #CD3E16;
+  --color-mustard: #E9AD23;
+  --color-mustard-rich: #ECA90A;
+  --color-butter: #F2CE85;
+  --color-stone: #8E8B87;
+}
 
 @layer base {
   :root {
-    --bg-main: #0B0F17;
-    --bg-card: #121826;
-    --border-card: rgba(255, 255, 255, 0.08);
-    --pop-amber: #F59E0B;
-    --pop-coral: #F43F5E;
-    --pop-mint: #10B981;
-    --pop-violet: #8B5CF6;
-    --pop-cyan: #06B6D4;
+    --paper: #FAF1E0;
+    --paper-bright: #FCF5E4;
+    --sand: #E8DDC9;
+    --ink: #141312;
+    --ink-soft: #201F1B;
+    --terracotta: #DD411F;
+    --terracotta-deep: #CD3E16;
+    --mustard: #E9AD23;
+    --mustard-rich: #ECA90A;
+    --butter: #F2CE85;
+    --stone: #8E8B87;
   }
-  
+
+  html {
+    background-color: #FAF1E0;
+    color: #141312;
+    scroll-padding-top: 5rem;
+  }
+
   body {
-    background-color: #090D16;
-    color: #F8FAFC;
-    overflow-x: hidden;
+    background-color: #FAF1E0;
+    color: #141312;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
   }
 }
 
+/* Subtle uncoated newsprint paper stipple */
+.bg-newsprint-grain {
+  background-color: #FAF1E0;
+  background-image: radial-gradient(rgba(20, 19, 18, 0.035) 1px, transparent 0);
+  background-size: 26px 26px;
+}
 
-/* Playful squishy blob animation */
-@keyframes blobWobble {
-  0%, 100% {
-    border-radius: 58% 42% 65% 35% / 45% 55% 45% 55%;
+/* Slow studio stamp rotation */
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
   }
-  33% {
-    border-radius: 42% 58% 35% 65% / 60% 40% 60% 40%;
-  }
-  66% {
-    border-radius: 50% 50% 40% 60% / 40% 60% 50% 50%;
+  to {
+    transform: rotate(360deg);
   }
 }
 
-.animate-blob-wobble {
-  animation: blobWobble 4s ease-in-out infinite;
+.animate-spin-slow {
+  animation: spinSlow 24s linear infinite;
 }
 
-/* Tactile Pop-Card Shadows & Hover */
-.pop-card {
-  transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.25s ease, border-color 0.25s ease;
-}
-
-.pop-card:hover {
-  transform: translateY(-3px);
-}
-
-/* Colorful Glow Accents */
-.glow-amber {
-  box-shadow: 0 10px 30px -10px rgba(245, 158, 11, 0.35);
-}
-
-.glow-coral {
-  box-shadow: 0 10px 30px -10px rgba(244, 63, 94, 0.35);
-}
-
-.glow-mint {
-  box-shadow: 0 10px 30px -10px rgba(16, 185, 129, 0.35);
-}
-
-.glow-violet {
-  box-shadow: 0 10px 30px -10px rgba(139, 92, 246, 0.35);
-}
-
-.glow-cyan {
-  box-shadow: 0 10px 30px -10px rgba(6, 182, 212, 0.35);
-}
-
-/* Subtle playful grid pattern */
-.bg-playful-grid {
-  background-size: 32px 32px;
-  background-image: 
-    radial-gradient(circle, rgba(255, 255, 255, 0.06) 1.5px, transparent 1.5px);
-}
-
-/* Custom scrollbars */
+/* Hide horizontal scrollbars for touch filter rails */
 .scrollbar-none {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -90,20 +84,21 @@
   display: none;
 }
 
+/* Warm tactile scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #090D16;
+  background: #FAF1E0;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #232D42;
+  background: rgba(20, 19, 18, 0.28);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3B4863;
+  background: #DD411F;
 }

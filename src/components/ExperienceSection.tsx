@@ -1,125 +1,256 @@
 'use client';
 
-import React from 'react';
-import { 
-  Briefcase, 
-  Calendar, 
-  MapPin, 
-  CheckCircle2, 
-  Layers
+import React, { useState } from 'react';
+import {
+  Calendar,
+  MapPin,
+  CheckCircle2,
+  Briefcase,
+  ChevronDown,
+  ChevronsUpDown,
 } from 'lucide-react';
 import { portfolioData } from '../data/portfolioData';
+import { DotMatrix, EditorialHeading, SparkDoodle } from './StudioMotifs';
 
 /**
- * ExperienceSection Component - Dedicated Work History & Internships
- * 
- * Loaded dynamically from src/data/experiences.json with ordering via `order` attribute.
+ * ExperienceSection Component - Multi-Color Accordion Cards (ref2)
+ *
+ * Cards start collapsed by default to keep vertical scroll compact while
+ * displaying company, role, period, and location on color-blocked headers.
  */
 export const ExperienceSection: React.FC = () => {
-  const companyRibbons = [
+  const [expandedIds, setExpandedIds] = useState<string[]>([]);
+
+  const cardThemes = [
     {
-      borderColor: 'border-l-rose-500',
-      badgeBg: 'bg-rose-500/15 border-rose-500/30 text-rose-300',
-      glow: 'glow-coral',
+      cardBg: 'bg-butter/30 border border-mustard/50 text-ink',
+      headerBg: 'bg-terracotta text-paper',
+      badgeBg: 'bg-ink text-mustard',
+      metaBg: 'bg-paper/20 text-paper',
+      toggleClosed: 'bg-paper/20 border-paper/30 text-paper',
+      toggleOpen: 'bg-ink border-ink text-mustard rotate-180',
+      descColor: 'text-ink-soft',
+      achColor: 'text-ink',
+      checkColor: 'text-terracotta',
+      tagBg: 'bg-paper text-ink border border-ink/10',
     },
     {
-      borderColor: 'border-l-cyan-400',
-      badgeBg: 'bg-cyan-500/15 border-cyan-500/30 text-cyan-300',
-      glow: 'glow-cyan',
+      cardBg: 'bg-ink text-paper border border-ink',
+      headerBg: 'bg-mustard text-ink',
+      badgeBg: 'bg-ink text-paper',
+      metaBg: 'bg-ink/12 text-ink',
+      toggleClosed: 'bg-ink/10 border-ink/20 text-ink',
+      toggleOpen: 'bg-ink border-ink text-mustard rotate-180',
+      descColor: 'text-stone',
+      achColor: 'text-paper/90',
+      checkColor: 'text-mustard',
+      tagBg: 'bg-white/10 text-butter border border-paper/15',
     },
     {
-      borderColor: 'border-l-amber-400',
-      badgeBg: 'bg-amber-500/15 border-amber-500/30 text-amber-300',
-      glow: 'glow-amber',
+      cardBg: 'bg-terracotta/12 border border-terracotta/25 text-ink',
+      headerBg: 'bg-ink text-paper',
+      badgeBg: 'bg-terracotta text-paper',
+      metaBg: 'bg-paper/15 text-paper',
+      toggleClosed: 'bg-paper/15 border-paper/25 text-paper',
+      toggleOpen: 'bg-mustard border-mustard text-ink rotate-180',
+      descColor: 'text-ink-soft',
+      achColor: 'text-ink',
+      checkColor: 'text-terracotta',
+      tagBg: 'bg-mustard text-ink',
     },
   ];
 
+  const allIds = portfolioData.experience.map((exp, idx) => exp.id || String(idx));
+  const allExpanded =
+    allIds.length > 0 && allIds.every((id) => expandedIds.includes(id));
+
+  const toggleCard = (id: string) => {
+    setExpandedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const toggleAll = () => {
+    setExpandedIds(allExpanded ? [] : allIds);
+  };
+
   return (
-    <section id="experience" className="py-20 relative">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6">
-        
-        {/* Section Heading */}
-        <div className="text-center max-w-2xl mx-auto space-y-3 mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#131B2E] border border-rose-400/30 text-xs font-mono font-bold text-rose-300">
-            <Briefcase className="w-3.5 h-3.5 text-rose-400" />
-            <span>WORK HISTORY</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight">
-            Work Experience
-          </h2>
-          <p className="text-slate-400 text-sm sm:text-base">
-            Software development internships, cloud infrastructure engineering, and collaborative team sprints loaded from JSON.
-          </p>
-        </div>
+    <section
+      id="experience"
+      className="bg-paper text-ink py-14 sm:py-24 border-b border-ink/10 relative overflow-x-clip"
+    >
+      {/* Subtle zero-space background color accents */}
+      <div
+        className="absolute top-12 -right-20 w-56 h-56 rounded-full bg-mustard/18 pointer-events-none"
+        aria-hidden="true"
+      />
+      <div
+        className="absolute bottom-10 -left-16 w-48 h-48 rounded-full bg-terracotta/10 pointer-events-none"
+        aria-hidden="true"
+      />
 
-        {/* Experience Cards Stack */}
-        <div className="space-y-6">
-          {portfolioData.experience.map((exp, idx) => {
-            const ribbon = companyRibbons[idx % companyRibbons.length];
-            return (
-              <div
-                key={exp.id || idx}
-                className={`p-6 sm:p-7 rounded-3xl bg-[#111726]/90 border border-white/10 border-l-4 ${ribbon.borderColor} pop-card ${ribbon.glow} space-y-4`}
-              >
-                {/* Header */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-white/10">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-lg sm:text-xl font-extrabold text-white">
-                        {exp.role}
-                      </h3>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/5 border border-white/10 text-slate-400">
-                        #{exp.order}
-                      </span>
-                    </div>
-                    <div className="text-sm font-bold text-amber-400 mt-0.5">
-                      {exp.company}
-                    </div>
-                  </div>
+      <div className="max-w-6xl mx-auto px-4 sm:px-8 relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-start">
+          {/* Left Sticky Header Rail + Colorful Studio Summary Card */}
+          <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-6">
+            <EditorialHeading
+              kicker="WORK HISTORY"
+              lead="Where I've"
+              italicWord="shipped"
+              squiggleColor="terracotta"
+              surface="light"
+            />
+            <p className="text-xs sm:text-sm text-ink-soft leading-relaxed">
+              Software engineering internships spanning full-stack web portals, cross-platform mobile apps, cloud CI/CD pipelines, and client web delivery.
+            </p>
 
-                  <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-slate-400">
-                    <span className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/5 border border-white/10">
-                      <Calendar className="w-3 h-3 text-slate-400" />
-                      <span>{exp.period}</span>
-                    </span>
-                    <span className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/5 border border-white/10">
-                      <MapPin className="w-3 h-3 text-slate-400" />
-                      <span>{exp.location}</span>
-                    </span>
-                  </div>
+            {/* Colorful Mustard Highlight Card on Left Rail */}
+            <div className="rounded-2xl bg-mustard text-ink p-5 sm:p-6 space-y-4 relative overflow-hidden shadow-xs">
+              <div className="flex items-center justify-between">
+                <div className="p-2 rounded-xl bg-ink text-mustard">
+                  <Briefcase className="w-4 h-4" />
                 </div>
-
-                {/* Description */}
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                  {exp.description}
-                </p>
-
-                {/* Achievements List */}
-                <div className="space-y-2 pt-1">
-                  {exp.achievements.map((ach, achIdx) => (
-                    <div key={achIdx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-300">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                      <span>{ach}</span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Tech Badges */}
-                <div className="flex flex-wrap items-center gap-1.5 pt-2">
-                  {exp.technologies.map((tech) => (
-                    <span
-                      key={tech}
-                      className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[11px] font-mono text-slate-300"
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
+                <SparkDoodle className="w-9 h-9 text-terracotta" />
               </div>
-            );
-          })}
-        </div>
+              <div className="space-y-1">
+                <div className="font-serif text-2xl font-bold leading-tight">
+                  {portfolioData.experience.length} Internships
+                </div>
+                <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink/80">
+                  Cloud • MERN • React Native • WordPress
+                </p>
+              </div>
+              <div className="flex items-center justify-between gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={toggleAll}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-ink hover:bg-terracotta text-paper font-mono text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                >
+                  <ChevronsUpDown className="w-3.5 h-3.5 text-mustard" />
+                  <span>{allExpanded ? 'Collapse All' : 'Expand All'}</span>
+                </button>
+                <DotMatrix className="scale-75 origin-right opacity-70" />
+              </div>
+            </div>
+          </div>
 
+          {/* Right Multi-Color Accordion Experience Cards */}
+          <div className="lg:col-span-8 space-y-4">
+            {portfolioData.experience.map((exp, idx) => {
+              const cardId = exp.id || String(idx);
+              const panelId = `experience-panel-${cardId}`;
+              const isOpen = expandedIds.includes(cardId);
+              const theme = cardThemes[idx % cardThemes.length];
+
+              return (
+                <article
+                  key={cardId}
+                  className={`rounded-2xl overflow-hidden shadow-sm transition-colors ${theme.cardBg}`}
+                >
+                  {/* Accordion Header Trigger */}
+                  <button
+                    type="button"
+                    onClick={() => toggleCard(cardId)}
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    className={`w-full px-4 sm:px-6 py-4 sm:py-5 text-left cursor-pointer focus:outline-none flex items-start sm:items-center justify-between gap-3 ${theme.headerBg}`}
+                  >
+                    <div className="space-y-2 min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full font-mono text-[11px] font-bold ${theme.badgeBg}`}
+                        >
+                          0{exp.order}
+                        </span>
+                        <span className="font-display text-lg sm:text-2xl tracking-wide uppercase">
+                          {exp.company}
+                        </span>
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-wider ${theme.metaBg}`}
+                        >
+                          {exp.type}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <h3 className="font-serif text-lg sm:text-xl font-bold leading-snug break-words">
+                          {exp.role}
+                        </h3>
+
+                        <div className="flex flex-wrap items-center gap-1.5 text-[10px] sm:text-[11px] font-mono font-semibold">
+                          <span
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full ${theme.metaBg}`}
+                          >
+                            <Calendar className="w-3 h-3 shrink-0" />
+                            <span>{exp.period}</span>
+                          </span>
+                          <span
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full ${theme.metaBg}`}
+                          >
+                            <MapPin className="w-3 h-3 shrink-0" />
+                            <span>{exp.location}</span>
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div
+                      className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full border flex items-center justify-center shrink-0 mt-0.5 sm:mt-0 transition-all duration-300 ${
+                        isOpen ? theme.toggleOpen : theme.toggleClosed
+                      }`}
+                    >
+                      <ChevronDown className="w-4 h-4" />
+                    </div>
+                  </button>
+
+                  {/* Smooth Expandable Details */}
+                  <div
+                    id={panelId}
+                    aria-hidden={!isOpen}
+                    className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+                      isOpen
+                        ? 'grid-rows-[1fr] opacity-100'
+                        : 'grid-rows-[0fr] opacity-0 pointer-events-none'
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="p-5 sm:p-6 space-y-4">
+                        <p className={`text-xs sm:text-sm leading-relaxed ${theme.descColor}`}>
+                          {exp.description}
+                        </p>
+
+                        <div className="space-y-2 pt-0.5">
+                          {exp.achievements.map((ach, achIdx) => (
+                            <div
+                              key={achIdx}
+                              className={`flex items-start gap-2.5 text-xs sm:text-sm leading-relaxed ${theme.achColor}`}
+                            >
+                              <CheckCircle2
+                                className={`w-4 h-4 shrink-0 mt-0.5 ${theme.checkColor}`}
+                              />
+                              <span>{ach}</span>
+                            </div>
+                          ))}
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                          {exp.technologies.map((tech) => (
+                            <span
+                              key={tech}
+                              className={`px-3 py-1 rounded-full text-[11px] font-mono font-bold ${theme.tagBg}`}
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </section>
   );

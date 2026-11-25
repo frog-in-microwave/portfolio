@@ -1,16 +1,16 @@
 'use client';
 
 import React, { useRef, useState, useEffect, useCallback } from 'react';
-import { 
-  ChevronLeft, 
-  ChevronRight, 
-  Image as ImageIcon, 
-  Smartphone, 
-  Monitor, 
+import {
+  ChevronLeft,
+  ChevronRight,
+  Image as ImageIcon,
+  Smartphone,
+  Monitor,
   MoveHorizontal,
   SlidersHorizontal,
   Maximize2,
-  X
+  X,
 } from 'lucide-react';
 import { ProjectMedia } from '@/data/portfolioData';
 
@@ -19,26 +19,23 @@ interface ProjectMediaSliderProps {
   projectTitle: string;
 }
 
-export const ProjectMediaSlider: React.FC<ProjectMediaSliderProps> = ({ media, projectTitle }) => {
+export const ProjectMediaSlider: React.FC<ProjectMediaSliderProps> = ({
+  media,
+  projectTitle,
+}) => {
   const sliderRef = useRef<HTMLDivElement>(null);
   const scrubberTrackRef = useRef<HTMLDivElement>(null);
 
-  // Intrinsic aspect ratios (naturalWidth / naturalHeight) dynamically stored per image
   const [aspectRatios, setAspectRatios] = useState<Record<number, number>>({});
-
-  // Image loading readiness state - container will NOT appear until images are fully loaded
   const [loadedImages, setLoadedImages] = useState<Record<number, boolean>>({});
   const [isGalleryReady, setIsGalleryReady] = useState(false);
-  
-  // Continuous scroll progress: 0 to 100 percentage
+
   const [scrollProgress, setScrollProgress] = useState(0);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
 
-  // Fullscreen mode state: index of media currently viewed in fullscreen (null if closed)
   const [fullscreenIndex, setFullscreenIndex] = useState<number | null>(null);
 
-  // Mouse / Pointer drag state (for continuous desktop momentum sliding)
   const isPointerDownRef = useRef(false);
   const startXRef = useRef(0);
   const scrollStartRef = useRef(0);
@@ -49,10 +46,8 @@ export const ProjectMediaSlider: React.FC<ProjectMediaSliderProps> = ({ media, p
   const hasMovedRef = useRef(false);
   const [isDragging, setIsDragging] = useState(false);
 
-  // Scrubber drag state
   const isScrubbingRef = useRef(false);
 
-  // Cancel any active momentum glide animation
   const stopMomentum = useCallback(() => {
     if (animFrameRef.current !== null) {
       cancelAnimationFrame(animFrameRef.current);
@@ -60,24 +55,29 @@ export const ProjectMediaSlider: React.FC<ProjectMediaSliderProps> = ({ media, p
     }
   }, []);
 
-  // Update progress bar and boundary states in real time
   const handleScrollUpdate = useCallback(() => {
     const slider = sliderRef.current;
     if (!slider) return;
 
     const { scrollLeft, scrollWidth, clientWidth } = slider;
-    const maxScroll = Math.max(1, scrollWidth - clientWidth);
-    
-    // Exact percentage of scroll from 0 to 100
-    const progress = Math.min(100, Math.max(0, (scrollLeft / maxScroll) * 100));
+    const rawMaxScroll = scrollWidth - clientWidth;
+
+    if (rawMaxScroll <= 2) {
+      setScrollProgress(100);
+      setCanScrollLeft(false);
+      setCanScrollRight(false);
+      return;
+    }
+
+    const progress = Math.min(100, Math.max(0, (scrollLeft / rawMaxScroll) * 100));
     setScrollProgress(progress);
 
-    setCanScrollLeft(scrollLeft > 6);
-    setCanScrollRight(scrollLeft < maxScroll - 6);
+    setCanScrollLeft(scrollLeft > 4);
+    setCanScrollRight(scrollLeft < rawMaxScroll - 4);
   }, []);
 
-  // Listen to native scroll events (for 120Hz smooth mobile touch swipes)
   useEffect(() => {
+    if (!isGalleryReady) return;
     const slider = sliderRef.current;
     if (!slider) return;
 
@@ -85,14 +85,20 @@ export const ProjectMediaSlider: React.FC<ProjectMediaSliderProps> = ({ media, p
     slider.addEventListener('scroll', handleScrollUpdate, { passive: true });
     window.addEventListener('resize', handleScrollUpdate);
 
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => handleScrollUpdate())
+        : null;
+    resizeObserver?.observe(slider);
+
     return () => {
       slider.removeEventListener('scroll', handleScrollUpdate);
       window.removeEventListener('resize', handleScrollUpdate);
+      resizeObserver?.disconnect();
       stopMomentum();
     };
-  }, [handleScrollUpdate, stopMomentum, media.length]);
+  }, [isGalleryReady, handleScrollUpdate, stopMomentum, media.length]);
 
-  // Preload all gallery images in background: container will NOT appear until images are fully loaded
   useEffect(() => {
     let isMounted = true;
     let completedCount = 0;
@@ -137,7 +143,6 @@ export const ProjectMediaSlider: React.FC<ProjectMediaSliderProps> = ({ media, p
       }
     });
 
-    // Safety fallback: if network is severely throttled on one asset, reveal loaded assets after 3.5s
     const timeoutId = setTimeout(() => {
       if (isMounted && completedCount > 0) {
         setIsGalleryReady(true);
@@ -150,7 +155,6 @@ export const ProjectMediaSlider: React.FC<ProjectMediaSliderProps> = ({ media, p
     };
   }, [media]);
 
-  // Recalculate scroll metrics when gallery becomes ready and renders in DOM
   useEffect(() => {
     if (isGalleryReady) {
       const raf = requestAnimationFrame(() => {
@@ -160,7 +164,6 @@ export const ProjectMediaSlider: React.FC<ProjectMediaSliderProps> = ({ media, p
     }
   }, [isGalleryReady, handleScrollUpdate]);
 
-  // Lock body scroll when fullscreen modal is active
   useEffect(() => {
     if (fullscreenIndex !== null) {
       document.body.style.overflow = 'hidden';
@@ -172,7 +175,6 @@ export const ProjectMediaSlider: React.FC<ProjectMediaSliderProps> = ({ media, p
     };
   }, [fullscreenIndex]);
 
-  // Keyboard navigation inside fullscreen view (Esc, ArrowLeft, ArrowRight)
   useEffect(() => {
     if (fullscreenIndex === null) return;
 
@@ -182,7 +184,9 @@ export const ProjectMediaSlider: React.FC<ProjectMediaSliderProps> = ({ media, p
       } else if (e.key === 'ArrowLeft') {
         setFullscreenIndex((prev) => (prev !== null && prev > 0 ? prev - 1 : prev));
       } else if (e.key === 'ArrowRight') {
-        setFullscreenIndex((prev) => (prev !== null && prev < media.length - 1 ? prev + 1 : prev));
+        setFullscreenIndex((prev) =>
+          prev !== null && prev < media.length - 1 ? prev + 1 : prev
+        );
       }
     };
 
@@ -190,28 +194,26 @@ export const ProjectMediaSlider: React.FC<ProjectMediaSliderProps> = ({ media, p
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [fullscreenIndex, media.length]);
 
-  // When an image loads, record its true aspect ratio so width calculates dynamically
-  const handleImageLoad = (idx: number, naturalWidth: number, naturalHeight: number) => {
+  const handleImageLoad = (
+    idx: number,
+    naturalWidth: number,
+    naturalHeight: number
+  ) => {
     if (naturalWidth && naturalHeight) {
       const ratio = naturalWidth / naturalHeight;
       setAspectRatios((prev) => {
         if (prev[idx] === ratio) return prev;
-        return {
-          ...prev,
-          [idx]: ratio,
-        };
+        return { ...prev, [idx]: ratio };
       });
       setTimeout(handleScrollUpdate, 60);
     }
   };
 
-  // Smooth slide step (for Left/Right navigation buttons)
   const slideStep = (direction: 'left' | 'right') => {
     const slider = sliderRef.current;
     if (!slider) return;
     stopMomentum();
 
-    // Responsive step: glides ~75% of visible viewport width
     const step = slider.clientWidth * 0.75;
     slider.scrollBy({
       left: direction === 'left' ? -step : step,
@@ -219,10 +221,8 @@ export const ProjectMediaSlider: React.FC<ProjectMediaSliderProps> = ({ media, p
     });
   };
 
-  // Pointer drag logic (smooth glide for desktop mouse users)
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    // Only capture primary mouse button or touch
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
     const slider = sliderRef.current;
     if (!slider) return;
 
@@ -254,12 +254,13 @@ export const ProjectMediaSlider: React.FC<ProjectMediaSliderProps> = ({ media, p
     const dx = currentX - lastXRef.current;
 
     if (dt > 0) {
-      velocityRef.current = dx / dt; // px per ms
+      velocityRef.current = dx / dt;
     }
     lastXRef.current = currentX;
     lastTimeRef.current = now;
 
     slider.scrollLeft = scrollStartRef.current - deltaTotal;
+    handleScrollUpdate();
   };
 
   const handlePointerUpOrCancel = () => {
@@ -267,7 +268,6 @@ export const ProjectMediaSlider: React.FC<ProjectMediaSliderProps> = ({ media, p
     isPointerDownRef.current = false;
     setIsDragging(false);
 
-    // Apply fluid momentum coasting if released with flick velocity
     const slider = sliderRef.current;
     if (!slider) return;
 
@@ -277,6 +277,7 @@ export const ProjectMediaSlider: React.FC<ProjectMediaSliderProps> = ({ media, p
       const momentumStep = () => {
         v *= friction;
         slider.scrollLeft -= v * 16;
+        handleScrollUpdate();
         if (Math.abs(v) > 0.02) {
           animFrameRef.current = requestAnimationFrame(momentumStep);
         } else {
@@ -287,8 +288,7 @@ export const ProjectMediaSlider: React.FC<ProjectMediaSliderProps> = ({ media, p
     }
   };
 
-  // Interactive scrubber bar click & drag handling
-  const handleScrubberAction = (clientX: number) => {
+  const handleScrubberAction = (clientX: number, instant = false) => {
     const track = scrubberTrackRef.current;
     const slider = sliderRef.current;
     if (!track || !slider) return;
@@ -296,21 +296,26 @@ export const ProjectMediaSlider: React.FC<ProjectMediaSliderProps> = ({ media, p
     const rect = track.getBoundingClientRect();
     const clickX = Math.max(0, Math.min(rect.width, clientX - rect.left));
     const ratio = clickX / rect.width;
-    const maxScroll = slider.scrollWidth - slider.clientWidth;
+    const maxScroll = Math.max(0, slider.scrollWidth - slider.clientWidth);
 
-    slider.scrollTo({
-      left: ratio * maxScroll,
-      behavior: 'smooth',
-    });
+    if (instant) {
+      slider.scrollLeft = ratio * maxScroll;
+      handleScrollUpdate();
+    } else {
+      slider.scrollTo({
+        left: ratio * maxScroll,
+        behavior: 'smooth',
+      });
+    }
   };
 
   const onScrubberMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     isScrubbingRef.current = true;
-    handleScrubberAction(e.clientX);
+    handleScrubberAction(e.clientX, true);
 
     const onMouseMove = (moveEvent: MouseEvent) => {
       if (isScrubbingRef.current) {
-        handleScrubberAction(moveEvent.clientX);
+        handleScrubberAction(moveEvent.clientX, true);
       }
     };
 
@@ -327,54 +332,52 @@ export const ProjectMediaSlider: React.FC<ProjectMediaSliderProps> = ({ media, p
   if (!media || media.length === 0 || !isGalleryReady) return null;
 
   return (
-    <div className="space-y-3 sm:space-y-4 pt-2 animate-in fade-in duration-500">
-      {/* =========================================================================
-          SLIDER HEADER (Mobile-First Layout)
-          ========================================================================= */}
-      <div className="flex items-center justify-between gap-3 px-1">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="p-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 shrink-0">
+    <div className="space-y-3 sm:space-y-4">
+      <div className="flex items-start sm:items-center justify-between gap-3">
+        <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+          <div className="p-2 sm:p-2.5 rounded-xl bg-terracotta text-paper shrink-0">
             <ImageIcon className="w-4 h-4" />
           </div>
-          <div className="min-w-0">
-            <h3 className="text-sm font-bold text-white tracking-wide truncate flex items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <h3 className="font-serif text-lg sm:text-xl font-bold text-ink flex flex-wrap items-center gap-2">
               <span>Visual Gallery</span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-slate-400 shrink-0">
+              <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-ink text-mustard uppercase tracking-wider shrink-0">
                 {media.length} {media.length === 1 ? 'item' : 'items'}
               </span>
             </h3>
-            <p className="text-[11px] font-mono text-slate-400 flex items-center gap-1.5 pt-0.5 truncate">
-              <MoveHorizontal className="w-3 h-3 text-amber-400 shrink-0" />
-              <span>Slide freely • Tap any image for full screen</span>
+            <p className="text-[11px] font-mono text-ink-soft flex items-center gap-1.5 pt-0.5 leading-snug">
+              <MoveHorizontal className="w-3 h-3 text-terracotta shrink-0" />
+              <span>Swipe or drag • Tap any frame for full screen</span>
             </p>
           </div>
         </div>
 
-        {/* Quick glide navigation arrows (visible when multiple images exist) */}
         {media.length > 1 && (
           <div className="flex items-center gap-1.5 shrink-0">
             <button
+              type="button"
               onClick={() => slideStep('left')}
               disabled={!canScrollLeft}
               title="Slide Left"
               aria-label="Slide Left"
-              className={`p-2 rounded-xl border transition-all active:scale-95 cursor-pointer shadow-sm ${
+              className={`p-2 rounded-full border transition-colors cursor-pointer ${
                 canScrollLeft
-                  ? 'bg-[#111726] border-white/15 text-slate-200 hover:text-white hover:border-white/30 hover:bg-[#182033]'
-                  : 'bg-[#111726]/40 border-white/5 text-slate-600 cursor-not-allowed opacity-30'
+                  ? 'bg-ink border-ink text-paper hover:bg-terracotta hover:border-terracotta'
+                  : 'bg-paper border-ink/15 text-ink/30 cursor-not-allowed'
               }`}
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <button
+              type="button"
               onClick={() => slideStep('right')}
               disabled={!canScrollRight}
               title="Slide Right"
               aria-label="Slide Right"
-              className={`p-2 rounded-xl border transition-all active:scale-95 cursor-pointer shadow-sm ${
+              className={`p-2 rounded-full border transition-colors cursor-pointer ${
                 canScrollRight
-                  ? 'bg-[#111726] border-white/15 text-slate-200 hover:text-white hover:border-white/30 hover:bg-[#182033]'
-                  : 'bg-[#111726]/40 border-white/5 text-slate-600 cursor-not-allowed opacity-30'
+                  ? 'bg-ink border-ink text-paper hover:bg-terracotta hover:border-terracotta'
+                  : 'bg-paper border-ink/15 text-ink/30 cursor-not-allowed'
               }`}
             >
               <ChevronRight className="w-4 h-4" />
@@ -383,44 +386,58 @@ export const ProjectMediaSlider: React.FC<ProjectMediaSliderProps> = ({ media, p
         )}
       </div>
 
-      {/* =========================================================================
-          CONTINUOUS FLUID SLIDING TRACK (Dynamic Width Per Image Based on Height)
-          ========================================================================= */}
       <div className="relative group/track">
         <div
           ref={sliderRef}
+          onScroll={handleScrollUpdate}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUpOrCancel}
           onPointerCancel={handlePointerUpOrCancel}
-          className={`flex items-stretch gap-3.5 sm:gap-4 overflow-x-auto pb-2 pt-1 scrollbar-none select-none overscroll-x-contain ${
+          className={`flex items-stretch gap-2.5 sm:gap-4 overflow-x-auto pb-1.5 pt-0.5 scrollbar-none select-none overscroll-x-contain ${
             isDragging ? 'cursor-grabbing' : 'cursor-grab'
           }`}
           style={{
             WebkitOverflowScrolling: 'touch',
-            touchAction: 'pan-y', // Smooth vertical page scrolling without resistance
+            touchAction: 'pan-y',
           }}
         >
           {media.map((item, idx) => {
-            // Container will not appear unless image is fully loaded
             if (!loadedImages[idx]) return null;
 
             const ratio = aspectRatios[idx];
             const isPortrait = ratio ? ratio < 0.95 : false;
+            const slideAccents = [
+              {
+                cardBorder: 'border-terracotta/30',
+                captionBg: 'bg-ink text-paper',
+                figColor: 'text-mustard',
+                badgeBg: 'bg-terracotta text-paper',
+              },
+              {
+                cardBorder: 'border-mustard/60',
+                captionBg: 'bg-terracotta text-paper',
+                figColor: 'text-butter',
+                badgeBg: 'bg-mustard text-ink',
+              },
+              {
+                cardBorder: 'border-ink/20',
+                captionBg: 'bg-mustard text-ink',
+                figColor: 'text-terracotta-deep',
+                badgeBg: 'bg-ink text-mustard',
+              },
+            ];
+            const slideTheme = slideAccents[idx % slideAccents.length];
 
             return (
               <div
                 key={idx}
-                style={{
-                  width: 'fit-content',
-                }}
-                className="shrink-0 flex flex-col rounded-2xl overflow-hidden bg-[#0c121e] border border-white/10 pop-card shadow-lg select-none transition-all duration-300 hover:border-white/20 group/card animate-in fade-in duration-300"
+                style={{ width: 'fit-content' }}
+                className={`shrink-0 flex flex-col rounded-xl sm:rounded-2xl border overflow-hidden shadow-xs select-none group/card ${slideTheme.cardBorder}`}
               >
-                {/* Visual Container: EXACT UNIFORM HEIGHT across all cards, width determined dynamically by the image */}
                 <div
-                  className="relative h-[240px] xs:h-[280px] sm:h-[330px] md:h-[370px] lg:h-[400px] w-auto bg-[#080d16] flex items-center justify-center overflow-hidden cursor-zoom-in"
+                  className="relative h-[120px] min-[400px]:h-[135px] sm:h-[260px] lg:h-[340px] w-auto bg-sand flex items-center justify-center overflow-hidden cursor-zoom-in"
                   onClick={() => {
-                    // Only trigger fullscreen if user clicked without dragging
                     if (!hasMovedRef.current) {
                       setFullscreenIndex(idx);
                     }
@@ -429,7 +446,12 @@ export const ProjectMediaSlider: React.FC<ProjectMediaSliderProps> = ({ media, p
                 >
                   <img
                     ref={(el) => {
-                      if (el && el.naturalWidth && el.naturalHeight && !aspectRatios[idx]) {
+                      if (
+                        el &&
+                        el.naturalWidth &&
+                        el.naturalHeight &&
+                        !aspectRatios[idx]
+                      ) {
                         handleImageLoad(idx, el.naturalWidth, el.naturalHeight);
                       }
                     }}
@@ -449,43 +471,40 @@ export const ProjectMediaSlider: React.FC<ProjectMediaSliderProps> = ({ media, p
                     }}
                   />
 
-                  {/* Badges Overlay Header */}
-                  <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
-                    {/* Device Tag */}
+                  <div className="absolute top-1.5 left-1.5 right-1.5 sm:top-2 sm:left-2 sm:right-2 flex items-center justify-between gap-1.5 pointer-events-none">
                     {ratio ? (
                       isPortrait ? (
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-cyan-950/85 border border-cyan-400/40 text-cyan-300 flex items-center gap-1 backdrop-blur-md shadow-sm">
-                          <Smartphone className="w-3 h-3 text-cyan-400" />
-                          <span>Mobile</span>
+                        <span className="px-2 py-0.5 rounded-full bg-paper/95 text-[9px] sm:text-[10px] font-mono font-bold text-ink flex items-center gap-1 shadow-xs">
+                          <Smartphone className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-terracotta" />
+                          <span className="hidden min-[380px]:inline">Mobile</span>
                         </span>
                       ) : (
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-950/80 border border-white/10 text-slate-300 flex items-center gap-1 backdrop-blur-md shadow-sm">
-                          <Monitor className="w-3 h-3 text-slate-400" />
-                          <span>Desktop</span>
+                        <span className="px-2 py-0.5 rounded-full bg-paper/95 text-[9px] sm:text-[10px] font-mono font-bold text-ink flex items-center gap-1 shadow-xs">
+                          <Monitor className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-terracotta" />
+                          <span className="hidden min-[380px]:inline">Desktop</span>
                         </span>
                       )
                     ) : null}
 
-                    {/* Numerical Index Badge */}
-                    <span className="px-2 py-0.5 rounded-md bg-slate-950/85 backdrop-blur-md border border-white/10 text-[10px] font-mono font-bold text-amber-300 ml-auto">
-                      {idx + 1} / {media.length}
+                    <span className={`px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-mono font-bold ml-auto shadow-xs ${slideTheme.badgeBg}`}>
+                      {idx + 1}/{media.length}
                     </span>
                   </div>
 
-                  {/* Subtle Fullscreen hover icon */}
-                  <div className="absolute bottom-2.5 right-2.5 p-1.5 rounded-lg bg-slate-950/80 backdrop-blur-md border border-white/10 text-slate-300 opacity-0 group-hover/card:opacity-100 transition-opacity pointer-events-none">
-                    <Maximize2 className="w-3.5 h-3.5 text-white" />
+                  <div className="absolute bottom-1.5 right-1.5 sm:bottom-2 sm:right-2 p-1 sm:p-2 rounded-full bg-mustard text-ink sm:opacity-0 sm:group-hover/card:opacity-100 transition-opacity pointer-events-none shadow-sm">
+                    <Maximize2 className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                   </div>
                 </div>
 
-                {/* Caption Bar: Constrained to match the dynamic image width exactly */}
                 {item.caption && (
                   <div
-                    className="p-3 bg-[#111726]/95 border-t border-white/5 flex-1 flex flex-col justify-center"
+                    className={`p-2 sm:p-3 flex-1 flex flex-col justify-center ${slideTheme.captionBg}`}
                     style={{ width: 0, minWidth: '100%', maxWidth: '100%' }}
                   >
-                    <p className="text-xs font-mono text-slate-300 line-clamp-2 break-words leading-relaxed">
-                      <span className="text-amber-400 font-bold mr-1.5">Fig {idx + 1}.0</span>
+                    <p className="text-[10px] sm:text-xs font-mono line-clamp-1 sm:line-clamp-2 break-words leading-snug sm:leading-relaxed">
+                      <span className={`font-bold mr-1.5 ${slideTheme.figColor}`}>
+                        Fig {idx + 1}.0
+                      </span>
                       {item.caption}
                     </p>
                   </div>
@@ -496,137 +515,130 @@ export const ProjectMediaSlider: React.FC<ProjectMediaSliderProps> = ({ media, p
         </div>
       </div>
 
-      {/* =========================================================================
-          CONTINUOUS SCRUBBER SLIDER (Actual interactive slider, not discrete dots)
-          ========================================================================= */}
       {media.length > 1 && (
-        <div className="pt-1 px-1 space-y-1.5">
-          {/* Interactive Slider Track */}
+        <div className="pt-1 space-y-1.5">
           <div
             ref={scrubberTrackRef}
             onMouseDown={onScrubberMouseDown}
             onTouchStart={(e) => {
-              if (e.touches[0]) handleScrubberAction(e.touches[0].clientX);
+              if (e.touches[0]) handleScrubberAction(e.touches[0].clientX, true);
             }}
             onTouchMove={(e) => {
-              if (e.touches[0]) handleScrubberAction(e.touches[0].clientX);
+              if (e.touches[0]) handleScrubberAction(e.touches[0].clientX, true);
             }}
             title="Click or drag to slide across gallery"
-            className="group relative h-2.5 w-full bg-[#111726] rounded-full border border-white/10 cursor-pointer overflow-hidden p-0.5 transition-colors hover:border-white/20"
+            className="group relative h-3.5 sm:h-2.5 w-full rounded-full bg-paper-bright border border-ink/15 cursor-pointer overflow-hidden p-0.5 touch-none"
           >
-            {/* Sliding Fluid Indicator Bar */}
             <div
-              className="h-full rounded-full bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 shadow-sm transition-all duration-75"
+              className="h-full rounded-full bg-terracotta transition-[width] duration-75"
               style={{
-                width: `${Math.max(12, scrollProgress)}%`,
+                width: `${Math.max(10, scrollProgress)}%`,
               }}
             />
           </div>
 
-          {/* Mobile Status Line */}
-          <div className="flex items-center justify-between text-[10px] font-mono text-slate-500 px-1">
+          <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-ink-soft px-1">
             <span className="flex items-center gap-1">
-              <SlidersHorizontal className="w-2.5 h-2.5 text-amber-400/80" />
+              <SlidersHorizontal className="w-2.5 h-2.5 text-terracotta" />
               <span>Fluid gallery reel</span>
             </span>
-            <span>
-              {Math.round(scrollProgress)}% explored
-            </span>
+            <span>{Math.round(scrollProgress)}% explored</span>
           </div>
         </div>
       )}
 
-      {/* =========================================================================
-          FULL SCREEN DISPLAY MODE (High-Resolution Viewport Overlay)
-          ========================================================================= */}
       {fullscreenIndex !== null && media[fullscreenIndex] && (
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex flex-col items-center justify-between p-3 sm:p-6 animate-in fade-in duration-200 select-none"
+          className="fixed inset-0 z-50 bg-ink/90 backdrop-blur-sm flex flex-col items-center justify-between p-3 sm:p-6 select-none"
           onClick={() => setFullscreenIndex(null)}
         >
-          {/* Top Bar: Title, Count, Device Badge, Close Button */}
           <div
-            className="w-full max-w-6xl flex items-center justify-between gap-4 z-50 py-1"
+            className="w-full max-w-6xl rounded-2xl bg-paper border border-ink/15 px-5 py-3 flex items-center justify-between gap-4 z-50"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center gap-2.5">
-              <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-amber-400/15 border border-amber-400/30 text-amber-300">
+            <div className="flex items-center gap-3">
+              <span className="px-3 py-1 rounded-full bg-mustard text-xs font-mono font-bold text-ink">
                 {fullscreenIndex + 1} of {media.length}
               </span>
-              <span className="text-xs font-mono text-slate-400 hidden sm:inline">
+              <span className="text-xs font-mono font-bold text-ink hidden sm:inline">
                 {projectTitle}
               </span>
             </div>
 
             <button
+              type="button"
               onClick={() => setFullscreenIndex(null)}
-              className="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-all active:scale-95 cursor-pointer shadow-lg"
+              className="p-2 rounded-full bg-sand hover:bg-ink hover:text-paper text-ink transition-colors cursor-pointer"
               title="Close Full Screen (Esc)"
               aria-label="Close Full Screen"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
 
-          {/* Center Area: Full Screen Image + Navigation Controls */}
           <div
-            className="relative flex-1 w-full max-w-6xl flex items-center justify-center py-2"
+            className="relative flex-1 w-full max-w-6xl flex items-center justify-center py-3"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Previous Image Button */}
             {media.length > 1 && (
               <button
-                onClick={() => setFullscreenIndex(Math.max(0, fullscreenIndex - 1))}
+                type="button"
+                onClick={() =>
+                  setFullscreenIndex(Math.max(0, fullscreenIndex - 1))
+                }
                 disabled={fullscreenIndex === 0}
-                className={`absolute left-2 sm:left-4 z-50 p-3 rounded-2xl border backdrop-blur-md transition-all active:scale-95 cursor-pointer shadow-xl ${
+                className={`absolute left-2 sm:left-4 z-50 p-3 rounded-full border transition-colors cursor-pointer ${
                   fullscreenIndex === 0
-                    ? 'bg-slate-900/40 border-white/5 text-slate-600 opacity-20 cursor-not-allowed'
-                    : 'bg-[#111726]/90 border-white/20 text-white hover:bg-[#182033] hover:scale-105'
+                    ? 'bg-paper/40 border-paper/20 text-ink/30 cursor-not-allowed'
+                    : 'bg-paper border-ink/15 text-ink hover:bg-mustard'
                 }`}
                 title="Previous Image (Left Arrow)"
                 aria-label="Previous Image"
               >
-                <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
+                <ChevronLeft className="w-5 h-5" />
               </button>
             )}
 
-            {/* Next Image Button */}
             {media.length > 1 && (
               <button
-                onClick={() => setFullscreenIndex(Math.min(media.length - 1, fullscreenIndex + 1))}
+                type="button"
+                onClick={() =>
+                  setFullscreenIndex(
+                    Math.min(media.length - 1, fullscreenIndex + 1)
+                  )
+                }
                 disabled={fullscreenIndex === media.length - 1}
-                className={`absolute right-2 sm:right-4 z-50 p-3 rounded-2xl border backdrop-blur-md transition-all active:scale-95 cursor-pointer shadow-xl ${
+                className={`absolute right-2 sm:right-4 z-50 p-3 rounded-full border transition-colors cursor-pointer ${
                   fullscreenIndex === media.length - 1
-                    ? 'bg-slate-900/40 border-white/5 text-slate-600 opacity-20 cursor-not-allowed'
-                    : 'bg-[#111726]/90 border-white/20 text-white hover:bg-[#182033] hover:scale-105'
+                    ? 'bg-paper/40 border-paper/20 text-ink/30 cursor-not-allowed'
+                    : 'bg-paper border-ink/15 text-ink hover:bg-mustard'
                 }`}
                 title="Next Image (Right Arrow)"
                 aria-label="Next Image"
               >
-                <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
+                <ChevronRight className="w-5 h-5" />
               </button>
             )}
 
-            {/* Full Screen Image Element */}
-            <div className="relative max-h-[76vh] sm:max-h-[82vh] max-w-[92vw] flex items-center justify-center">
-              <img
-                src={media[fullscreenIndex].url}
-                alt={media[fullscreenIndex].caption || `${projectTitle} full screen preview`}
-                className="max-h-[76vh] sm:max-h-[82vh] max-w-[90vw] sm:max-w-[85vw] w-auto h-auto object-contain rounded-2xl shadow-2xl border border-white/10"
-              />
-            </div>
+            <img
+              src={media[fullscreenIndex].url}
+              alt={
+                media[fullscreenIndex].caption ||
+                `${projectTitle} full screen preview`
+              }
+              className="max-h-[72vh] sm:max-h-[78vh] max-w-[82vw] sm:max-w-[84vw] w-auto h-auto object-contain rounded-2xl shadow-2xl bg-paper"
+            />
           </div>
 
-          {/* Bottom Bar: Image Caption */}
           {media[fullscreenIndex].caption && (
             <div
-              className="w-full max-w-2xl px-4 py-2.5 rounded-2xl bg-[#111726]/90 border border-white/10 text-center shadow-lg z-50 mb-1"
+              className="w-full max-w-2xl px-4 py-2.5 rounded-2xl bg-paper border border-ink/15 text-center z-50"
               onClick={(e) => e.stopPropagation()}
             >
-              <p className="text-xs sm:text-sm font-mono text-slate-200 leading-relaxed">
-                <span className="text-amber-400 font-bold mr-2">
+              <p className="text-xs font-mono text-ink leading-relaxed">
+                <span className="text-terracotta font-bold mr-2">
                   Fig {fullscreenIndex + 1}.0:
                 </span>
                 {media[fullscreenIndex].caption}

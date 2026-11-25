@@ -1,28 +1,23 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { 
-  FileText, 
-  Menu, 
-  X, 
-  Code2,
+import {
+  FileText,
+  Menu,
+  X,
   ArrowRight,
   Briefcase,
   GraduationCap,
   FolderGit2,
   Cpu,
   Mail,
-  User
+  User,
 } from 'lucide-react';
 import { portfolioData } from '../data/portfolioData';
+import { StarburstMark } from './StudioMotifs';
 
 /**
- * Navbar Component
- * 
- * Features:
- * - Desktop: Floating pill navbar with real-time scroll-spy.
- * - Mobile: True slide-in drawer with dark backdrop blur, thumb-friendly tap targets,
- *   and lock on background scrolling when open.
+ * Navbar Component - Open Cream Studio Header (ref2)
  */
 export const Navbar: React.FC = () => {
   const [scrolled, setScrolled] = useState(false);
@@ -38,29 +33,27 @@ export const Navbar: React.FC = () => {
     { name: 'Contact', href: '#contact', icon: Mail },
   ];
 
-  // Prevent background scrolling when mobile drawer is open
   useEffect(() => {
     if (drawerOpen) {
       document.body.style.overflow = 'hidden';
     } else {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = '';
     }
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = '';
     };
   }, [drawerOpen]);
 
-  // Scroll detection for navbar elevation & active section spy
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
+      setScrolled(window.scrollY > 16);
 
       const sections = ['about', 'skills', 'projects', 'experience', 'education', 'contact'];
       for (const sectionId of sections) {
         const el = document.getElementById(sectionId);
         if (el) {
           const rect = el.getBoundingClientRect();
-          if (rect.top <= 200 && rect.bottom >= 200) {
+          if (rect.top <= 240 && rect.bottom >= 160) {
             setActiveSection(sectionId);
             break;
           }
@@ -74,132 +67,105 @@ export const Navbar: React.FC = () => {
 
   return (
     <>
-      <header 
-        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-          scrolled 
-            ? 'bg-[#090D16]/90 backdrop-blur-xl border-b border-white/10 py-2.5 shadow-lg shadow-black/20' 
-            : 'bg-transparent py-4'
+      <header
+        className={`sticky top-0 z-40 transition-all duration-300 ${
+          scrolled
+            ? 'bg-paper/92 backdrop-blur-md border-b border-ink/10 shadow-xs'
+            : 'bg-paper/80 backdrop-blur-xs border-b border-transparent'
         }`}
       >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="flex items-center justify-between">
-            
-            {/* Brand Logo & Name */}
-            <a 
-              href="#" 
-              className="flex items-center gap-2.5 group focus:outline-none rounded-xl"
+        <div className="max-w-6xl mx-auto px-4 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-3 sm:gap-4">
+          {/* Brand Wordmark + Terracotta Starburst */}
+          <a
+            href="#"
+            className="inline-flex items-center gap-1.5 sm:gap-2 group focus:outline-none min-w-0"
+          >
+            <span className="font-display text-lg min-[360px]:text-xl sm:text-2xl tracking-wide uppercase text-ink group-hover:text-terracotta transition-colors truncate">
+              YOUSEF ABDALLAH
+            </span>
+            <StarburstMark className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-terracotta group-hover:rotate-45 transition-transform duration-300 shrink-0" />
+          </a>
+
+          {/* Center Clean Horizontal Nav Links */}
+          <nav className="hidden lg:flex items-center gap-6">
+            {navLinks.map((link) => {
+              const isActive = activeSection === link.href.replace('#', '');
+              return (
+                <a
+                  key={link.name}
+                  href={link.href}
+                  className={`py-1 font-mono text-[11px] font-bold uppercase tracking-[0.12em] border-b-2 transition-colors ${
+                    isActive
+                      ? 'text-ink border-terracotta'
+                      : 'text-ink/60 border-transparent hover:text-ink'
+                  }`}
+                >
+                  {link.name}
+                </a>
+              );
+            })}
+          </nav>
+
+          {/* Right Action Pill */}
+          <div className="hidden sm:flex items-center gap-2.5 shrink-0">
+            <a
+              href={portfolioData.profile.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-mustard hover:bg-mustard-rich text-ink text-[11px] font-mono font-bold uppercase tracking-[0.1em] transition-colors cursor-pointer shadow-xs"
             >
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-400 via-rose-500 to-violet-500 p-[1.5px] shadow-sm group-hover:scale-105 transition-transform">
-                <div className="w-full h-full bg-[#0E1424] rounded-[10px] flex items-center justify-center text-amber-400">
-                  <Code2 className="w-4 h-4" />
-                </div>
-              </div>
-              <div>
-                <div className="flex items-center gap-1.5">
-                  <span className="font-heading font-extrabold text-slate-100 text-base sm:text-lg tracking-tight group-hover:text-amber-300 transition-colors">
-                    {portfolioData.profile.name}
-                  </span>
-                </div>
-                <p className="text-[11px] text-amber-400/90 font-mono font-medium hidden sm:block">
-                  Full-Stack & Cloud Dev
-                </p>
-              </div>
+              <span>Resume (CV)</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </a>
+          </div>
 
-            {/* Desktop Navigation Links */}
-            <nav className="hidden md:flex items-center gap-1 bg-[#121826]/80 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10 shadow-sm">
-              {navLinks.map((link) => {
-                const isActive = activeSection === link.href.replace('#', '');
-                return (
-                  <a
-                    key={link.name}
-                    href={link.href}
-                    className={`px-3.5 py-1.5 text-xs font-semibold rounded-full transition-all duration-200 ${
-                      isActive
-                        ? 'text-slate-950 bg-amber-400 shadow-sm shadow-amber-400/30'
-                        : 'text-slate-300 hover:text-white hover:bg-white/5'
-                    }`}
-                  >
-                    {link.name}
-                  </a>
-                );
-              })}
-            </nav>
-
-            {/* Desktop Action Hub */}
-            <div className="hidden sm:flex items-center gap-2.5">
-              <a
-                href="/resume.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl bg-gradient-to-r from-amber-400 via-rose-500 to-violet-600 text-slate-950 hover:brightness-110 shadow-md shadow-rose-500/20 transition-all cursor-pointer"
-              >
-                <FileText className="w-3.5 h-3.5 text-slate-950" />
-                <span>Resume (CV)</span>
-              </a>
-            </div>
-
-            {/* Mobile Controls (Hamburger Drawer Trigger) */}
-            <div className="flex md:hidden items-center gap-2">
-              <button
-                onClick={() => setDrawerOpen(true)}
-                className="p-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-slate-200 hover:text-white active:scale-95 transition-transform"
-                aria-label="Open navigation drawer"
-              >
-                <Menu className="w-5 h-5" />
-              </button>
-            </div>
+          {/* Mobile Controls */}
+          <div className="flex lg:hidden items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              className="p-2.5 rounded-full bg-ink text-paper hover:bg-terracotta transition-colors"
+              aria-label="Open navigation drawer"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
           </div>
         </div>
       </header>
 
-      {/* =========================================================================
-          MOBILE SLIDE-IN DRAWER
-          ========================================================================= */}
-      {/* 1. Dark Backdrop Overlay */}
-      <div 
-        className={`fixed inset-0 bg-black/75 backdrop-blur-sm z-50 md:hidden transition-opacity duration-300 ${
+      {/* Mobile Slide-In Drawer */}
+      <div
+        className={`fixed inset-0 bg-ink/65 backdrop-blur-xs z-50 lg:hidden transition-opacity duration-300 ${
           drawerOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
         onClick={() => setDrawerOpen(false)}
         aria-hidden="true"
       />
 
-      {/* 2. Slide-In Drawer Panel from Right */}
       <aside
-        className={`fixed top-0 right-0 bottom-0 w-[300px] max-w-[85vw] bg-[#0C1220] border-l border-white/10 z-50 md:hidden shadow-2xl flex flex-col justify-between transition-transform duration-300 ease-out transform ${
+        className={`fixed top-0 right-0 bottom-0 w-[300px] max-w-[85vw] bg-paper border-l border-ink/15 z-50 lg:hidden flex flex-col justify-between shadow-2xl transition-transform duration-300 ease-out ${
           drawerOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
         aria-label="Mobile Navigation Drawer"
       >
-        {/* Drawer Header */}
-        <div className="p-5 border-b border-white/10 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-400 via-rose-500 to-violet-500 p-[1.5px]">
-              <div className="w-full h-full bg-[#0E1424] rounded-[9px] flex items-center justify-center text-amber-400">
-                <Code2 className="w-4 h-4" />
-              </div>
-            </div>
-            <div>
-              <div className="font-heading font-extrabold text-sm text-white">
-                {portfolioData.profile.name}
-              </div>
-              <div className="text-[10px] text-amber-400 font-mono font-medium">
-                Navigation
-              </div>
-            </div>
+        <div className="p-5 border-b border-ink/10 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="font-display text-lg uppercase tracking-wide text-ink">
+              YOUSEF ABDALLAH
+            </span>
+            <StarburstMark className="w-4 h-4 text-terracotta" />
           </div>
 
           <button
+            type="button"
             onClick={() => setDrawerOpen(false)}
-            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 active:scale-95 transition-all"
+            className="p-2 rounded-full bg-sand/70 hover:bg-ink hover:text-paper text-ink transition-colors"
             aria-label="Close drawer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Drawer Nav Links Body */}
         <div className="flex-1 overflow-y-auto px-4 py-5 space-y-1.5">
           {navLinks.map((link) => {
             const isActive = activeSection === link.href.replace('#', '');
@@ -210,36 +176,33 @@ export const Navbar: React.FC = () => {
                 key={link.name}
                 href={link.href}
                 onClick={() => setDrawerOpen(false)}
-                className={`flex items-center justify-between px-4 py-3.5 rounded-2xl text-sm font-bold transition-all duration-200 ${
+                className={`flex items-center justify-between px-4 py-3.5 rounded-2xl text-xs font-mono font-bold uppercase tracking-wider transition-colors ${
                   isActive
-                    ? 'bg-amber-400 text-slate-950 shadow-md shadow-amber-400/20'
-                    : 'text-slate-300 hover:text-white hover:bg-white/5 active:bg-white/10'
+                    ? 'bg-mustard text-ink'
+                    : 'text-ink-soft hover:bg-sand/60 hover:text-ink'
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-slate-950' : 'text-slate-400'}`} />
+                  <Icon className="w-4 h-4 text-terracotta" />
                   <span>{link.name}</span>
                 </div>
-                <ArrowRight className={`w-3.5 h-3.5 opacity-60 ${isActive ? 'text-slate-950' : 'text-slate-500'}`} />
+                <ArrowRight className="w-4 h-4 opacity-60" />
               </a>
             );
           })}
         </div>
 
-        {/* Drawer Footer Actions */}
-        <div className="p-5 border-t border-white/10 space-y-3 bg-[#090E1A]">
+        <div className="p-5 border-t border-ink/10 bg-paper-bright">
           <a
-            href="/resume.pdf"
+            href={portfolioData.profile.resumeUrl}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => setDrawerOpen(false)}
-            className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-white transition-colors"
+            className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-full bg-mustard hover:bg-mustard-rich text-xs font-mono font-bold uppercase tracking-wider text-ink transition-colors"
           >
-            <FileText className="w-4 h-4 text-amber-400" />
+            <FileText className="w-4 h-4" />
             <span>Download Resume PDF</span>
           </a>
-
-
         </div>
       </aside>
     </>
