@@ -159,5 +159,75 @@
       "demo": "https://tomato-classifier-yousef-abdallah.netlify.app"
     },
     "thumbnail": "/projects/tomato-classifier/tomato-classifier-results.avif"
-  }
+  }, 
+  {
+      "id": "al-panino",
+      "title": "Al Panino Snack — Digital Menu",
+      "tagline": "Bilingual (Arabic RTL / English LTR) digital restaurant menu built with Next.js 16 App Router, React 19, TypeScript, and Tailwind CSS v4.",
+      "order": 3,
+      "categoryId": "web-mobile",
+      "subcategoryId": "fullstack-web",
+      "featured": false,
+      "mobile": true,
+      "role": "Freelance Full-Stack Developer",
+      "timeline": "2026",
+      "badge": "Next.js 16 & Bilingual RTL",
+      "summary": "Fast, mobile-first bilingual (AR/EN) digital menu for Al Panino Snack in Ghazieh, Lebanon, featuring server-side language detection, sticky category navigation, item detail modals, and direct WhatsApp & phone ordering.",
+      "overview": "Al Panino Snack is a production bilingual digital menu built with Next.js 16 (App Router), React 19, TypeScript, and Tailwind CSS v4. It uses Server Components to read the user's language cookie before rendering—eliminating RTL/LTR layout flicker—and pairs a structured JSON catalog of 9 categories and 86 menu items with AVIF imagery, sticky scroll-spy navigation, and one-tap WhatsApp ordering.", 
+      "problem": "Local restaurants and snack shops often rely on static PDF menus or heavy third-party ordering portals that load slowly on mobile data, break Arabic RTL typography, and create friction when customers just want to browse dishes and message the kitchen directly.",
+      "solution": "Built a lightweight, mobile-first Next.js 16 web application backed by local JSON data and AVIF assets. Server-side cookie inspection sets HTML lang and dir attributes on initial render, while the client interface provides instant Arabic/English switching, an adaptive collapsing category bar with scroll-spy, accessible item detail modals, and pre-filled WhatsApp order links.",
+      "technologies": [
+        "Next.js 16 (App Router)",
+        "React 19",
+        "TypeScript 5",
+        "Tailwind CSS v4",
+        "JSON Data Store",
+        "AVIF Assets",
+        "Google Fonts (Cairo, Plus Jakarta Sans, Outfit)"
+      ],
+      "architectureHighlights": [
+        "SSR Bilingual Initialization: Server Component reads the restaurant-language cookie via Next.js cookies() to render the correct RTL/LTR document direction without hydration flicker", "Static JSON Catalog Pipeline: Typed Category and Product schemas in TypeScript powering 9 categories and 86 items with order-based sorting and availability filtering",
+        "Adaptive Sticky Navigation: RequestAnimationFrame-throttled scroll-spy that collapses the category grid into a horizontal mobile slider and syncs active rows automatically",
+        "Resilient Media Loading: AVIF product photography paired with custom loading states and automatic fallback handling to brand imagery on error"
+      ],
+      "keyFeatures": [
+        "Bilingual AR/EN Switcher: Instant client-side language toggle persisted in a 1-year cookie with full RTL/LTR layout mirroring",
+        "Direct WhatsApp & Call Ordering: Hero and footer CTAs pre-populate WhatsApp messages in the active language alongside one-tap tel links",
+        "Interactive Item Modal: Accessible dialog with Escape-key dismissal, scroll locking, localized descriptions, and fallback pricing labels",
+        "Branch Location & Map Integration: Footer branch card for the Ghazieh, South Lebanon location with an embedded Google Map and social links"
+      ],
+      "media": [
+        {
+          "type": "image",
+          "url": "/projects/al-panino/hero.avif",
+          "caption": "Al Panino Snack: Bilingual hero header with Arabic/English switcher and WhatsApp/Call CTAs"
+        },
+        {
+          "type": "image",
+          "url": "/projects/al-panino/list.avif",
+          "caption": "Sticky category navigation and responsive menu item list"
+        },
+        {
+          "type": "image",
+          "url": "/projects/al-panino/card.avif",
+          "caption": "Menu item card and detail view with AVIF dish preview and localized description"
+        },
+        {
+          "type": "image",
+          "url": "/projects/al-panino/footer-top.avif",
+          "caption": "Footer branch card with Ghazieh, South Lebanon location and quick contact actions"
+        },
+        {
+          "type": "image",
+          "url": "/projects/al-panino/footer-bottom.avif",
+          "caption": "Footer bottom section with embedded map, social links, and copyright"
+        }
+      ],
+      "links": {
+        "live": "https://al-panino-ghazieh.netlify.app",
+        "github": "https://github.com/frog-in-microwave/al-panino",
+        "demo": "https://al-panino-ghazieh.netlify.app"
+      },
+      "thumbnail": "/projects/al-panino/hero.avif"
+    }
 ]

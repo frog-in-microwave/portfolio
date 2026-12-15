@@ -77,6 +77,7 @@ export interface Project {
   categoryId: string;
   subcategoryId: string;
   featured: boolean;
+  mobile?: boolean;
   role: string;
   timeline: string;
   badge?: string;

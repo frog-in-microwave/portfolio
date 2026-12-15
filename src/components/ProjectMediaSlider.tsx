@@ -345,10 +345,6 @@ export const ProjectMediaSlider: React.FC<ProjectMediaSliderProps> = ({
                 {media.length} {media.length === 1 ? 'item' : 'items'}
               </span>
             </h3>
-            <p className="text-[11px] font-mono text-ink-soft flex items-center gap-1.5 pt-0.5 leading-snug">
-              <MoveHorizontal className="w-3 h-3 text-terracotta shrink-0" />
-              <span>Swipe or drag • Tap any frame for full screen</span>
-            </p>
           </div>
         </div>
 
@@ -436,7 +432,7 @@ export const ProjectMediaSlider: React.FC<ProjectMediaSliderProps> = ({
                 className={`shrink-0 flex flex-col rounded-xl sm:rounded-2xl border overflow-hidden shadow-xs select-none group/card ${slideTheme.cardBorder}`}
               >
                 <div
-                  className="relative h-[120px] min-[400px]:h-[135px] sm:h-[260px] lg:h-[340px] w-auto bg-sand flex items-center justify-center overflow-hidden cursor-zoom-in"
+                  className="relative h-[240px] min-[400px]:h-[280px] sm:h-[300px] lg:h-[360px] w-auto bg-sand flex items-center justify-center overflow-hidden cursor-zoom-in"
                   onClick={() => {
                     if (!hasMovedRef.current) {
                       setFullscreenIndex(idx);

@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
   ExternalLink,
@@ -21,9 +22,14 @@ import {
 interface ProjectCardThumbnailProps {
   src: string;
   alt: string;
+  fit?: 'cover' | 'contain';
 }
 
-const ProjectCardThumbnail: React.FC<ProjectCardThumbnailProps> = ({ src, alt }) => {
+const ProjectCardThumbnail: React.FC<ProjectCardThumbnailProps> = ({
+  src,
+  alt,
+  fit = 'cover',
+}) => {
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
@@ -71,7 +77,9 @@ const ProjectCardThumbnail: React.FC<ProjectCardThumbnailProps> = ({ src, alt })
           alt={alt}
           onLoad={() => setIsLoaded(true)}
           onError={() => setHasError(true)}
-          className={`w-full h-full object-cover transition-all duration-500 group-hover:scale-[1.03] ${
+          className={`w-full h-full ${
+            fit === 'contain' ? 'object-contain' : 'object-cover'
+          } transition-all duration-500 group-hover:scale-[1.03] ${
             isLoaded ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.02]'
           }`}
         />
@@ -84,8 +92,19 @@ const ProjectCardThumbnail: React.FC<ProjectCardThumbnailProps> = ({ src, alt })
  * ProjectsSection Component - Multi-Color Studio Portfolio Showcase (ref2)
  */
 export const ProjectsSection: React.FC = () => {
+  const router = useRouter();
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedSubcategory, setSelectedSubcategory] = useState<string>('all');
+  const [showAll, setShowAll] = useState<boolean>(false);
+  const [isMobile, setIsMobile] = useState<boolean>(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(max-width: 639px)');
+    setIsMobile(mediaQuery.matches);
+    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mediaQuery.addEventListener('change', handler);
+    return () => mediaQuery.removeEventListener('change', handler);
+  }, []);
 
   const categories = portfolioData.projectCategories;
   const allProjects = portfolioData.projects;
@@ -93,6 +112,7 @@ export const ProjectsSection: React.FC = () => {
   const handleCategoryChange = (catId: string) => {
     setSelectedCategory(catId);
     setSelectedSubcategory('all');
+    setShowAll(false);
   };
 
   const activeCategoryObj = categories.find((c) => c.id === selectedCategory);
@@ -106,6 +126,12 @@ export const ProjectsSection: React.FC = () => {
     }
     return true;
   });
+
+  const maxVisible = isMobile ? 2 : 3;
+  const hasMoreProjects = filteredProjects.length > maxVisible;
+  const visibleProjects = showAll
+    ? filteredProjects
+    : filteredProjects.slice(0, maxVisible);
 
   const getSubcategoryName = (categoryId: string, subcategoryId: string) => {
     const cat = categories.find((c) => c.id === categoryId);
@@ -318,8 +344,9 @@ export const ProjectsSection: React.FC = () => {
                 </button>
               </div>
             ) : (
+              <>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-7">
-                {filteredProjects.map((project, idx) => {
+                {visibleProjects.map((project, idx) => {
                   const theme = cardThemes[idx % cardThemes.length];
                   const subName = getSubcategoryName(
                     project.categoryId,
@@ -328,10 +355,142 @@ export const ProjectsSection: React.FC = () => {
                   const displayThumbnail =
                     project.thumbnail || (project.media && project.media[0]?.url) || '';
 
+                  if (project.mobile) {
+                    return (
+                      <article
+                        key={project.id}
+                        onClick={() => router.push(`/projects/${project.id}`)}
+                        className={`sm:col-span-2 rounded-2xl p-4 sm:p-5 shadow-sm transition-transform duration-300 hover:-translate-y-1 group/article cursor-pointer ${theme.cardBg}`}
+                      >
+                        <div className="relative overflow-hidden rounded-xl sm:overflow-visible sm:rounded-none flex flex-col sm:flex-row sm:gap-7 items-stretch">
+                          {/* Mobile: Background image inside padded card | Desktop (sm+): Left portrait frame */}
+                          <Link
+                            href={`/projects/${project.id}`}
+                            className={`absolute inset-0 sm:static sm:w-[220px] md:w-[240px] sm:shrink-0 sm:p-2 sm:rounded-xl ${theme.frameBg} sm:shadow-sm group cursor-pointer flex items-center justify-center`}
+                          >
+                            <div className="relative w-full h-full sm:aspect-[9/16] sm:rounded-lg bg-sand overflow-hidden">
+                              {displayThumbnail ? (
+                                <ProjectCardThumbnail
+                                  src={displayThumbnail}
+                                  alt={`${project.title} preview`}
+                                  fit="contain"
+                                />
+                              ) : (
+                                <div className="w-full h-full flex items-center justify-center text-ink/50 text-xs font-mono">
+                                  No Preview
+                                </div>
+                              )}
+                              {/* Dark gradient from middle down on mobile only */}
+                              <div className="sm:hidden absolute inset-0 bg-gradient-to-t from-ink via-ink/85 via-55% to-transparent" />
+                            </div>
+                          </Link>
+
+                          {/* Content: Overlaid on bottom on mobile, right column on sm+ */}
+                          <div className="relative z-10 flex-1 flex flex-col justify-end sm:justify-between gap-3 sm:gap-4 p-4 pt-36 sm:p-0 text-paper sm:text-inherit">
+                          <div className="space-y-1.5 sm:space-y-2.5">
+                            {project.badge && (
+                              <div>
+                                <span
+                                  className={`inline-block px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider shadow-xs ${theme.pillClass}`}
+                                >
+                                  {project.badge}
+                                </span>
+                              </div>
+                            )}
+
+                            <Link
+                              href={`/projects/${project.id}`}
+                              className="group/title flex items-start justify-between gap-3"
+                            >
+                              <h3
+                                className={`font-serif text-xl sm:text-2xl font-bold transition-colors leading-snug text-paper sm:text-inherit ${theme.titleHover}`}
+                              >
+                                {project.title}
+                              </h3>
+                              <ArrowRight className="w-4 h-4 shrink-0 mt-1.5 opacity-75 group-hover/title:translate-x-1 transition-all" />
+                            </Link>
+
+                            <div
+                              className={`font-mono text-[11px] font-bold uppercase tracking-wider text-butter sm:${theme.eyebrowColor}`}
+                            >
+                              {subName} • {project.timeline}
+                            </div>
+
+                            <p
+                              className={`text-xs sm:text-sm leading-relaxed line-clamp-3 sm:line-clamp-none text-stone sm:${theme.descColor}`}
+                            >
+                              {project.summary || project.tagline}
+                            </p>
+                          </div>
+
+                          {/* Tech Pills + CTA Row */}
+                          <div className="space-y-3 pt-0.5">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {project.technologies.slice(0, 6).map((tech) => (
+                                <span
+                                  key={tech}
+                                  className={`px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] font-mono font-bold bg-white/15 text-paper sm:${theme.tagBg}`}
+                                >
+                                  {tech}
+                                </span>
+                              ))}
+                              {project.technologies.length > 6 && (
+                                <span className="text-[10px] font-mono font-bold opacity-75 px-1">
+                                  +{project.technologies.length - 6}
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="flex items-center justify-between gap-2 pt-0.5">
+                              <Link
+                                href={`/projects/${project.id}`}
+                                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-mono text-[11px] font-bold uppercase tracking-wider transition-colors ${theme.ctaBg}`}
+                              >
+                                <span>Case Study</span>
+                                <ArrowRight className="w-3.5 h-3.5" />
+                              </Link>
+
+                              <div className="flex items-center gap-1.5">
+                                {project.links.github && (
+                                  <a
+                                    href={project.links.github}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    onClick={(e) => e.stopPropagation()}
+                                    title="View Source on GitHub"
+                                    aria-label={`GitHub source for ${project.title}`}
+                                    className={`p-2 rounded-full transition-colors bg-white/15 hover:bg-mustard hover:text-ink text-paper sm:${theme.iconBg}`}
+                                  >
+                                    <GithubIcon className="w-3.5 h-3.5" />
+                                  </a>
+                                )}
+                                {project.links.live && (
+                                  <a
+                                    href={project.links.live}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    onClick={(e) => e.stopPropagation()}
+                                    title="View Live Deployment"
+                                    aria-label={`Live demo for ${project.title}`}
+                                    className={`p-2 rounded-full transition-colors ${theme.liveBg}`}
+                                  >
+                                    <ExternalLink className="w-3.5 h-3.5" />
+                                  </a>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        </div>
+                      </article>
+                    );
+                  }
+
                   return (
                     <article
                       key={project.id}
-                      className={`rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4 shadow-sm transition-transform duration-300 hover:-translate-y-1 group/article ${theme.cardBg}`}
+                      onClick={() => router.push(`/projects/${project.id}`)}
+                      className={`rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4 shadow-sm transition-transform duration-300 hover:-translate-y-1 group/article cursor-pointer ${theme.cardBg}`}
                     >
                       <div className="space-y-4">
                         <Link
@@ -421,6 +580,7 @@ export const ProjectsSection: React.FC = () => {
                                 href={project.links.github}
                                 target="_blank"
                                 rel="noreferrer"
+                                onClick={(e) => e.stopPropagation()}
                                 title="View Source on GitHub"
                                 aria-label={`GitHub source for ${project.title}`}
                                 className={`p-2 rounded-full transition-colors ${theme.iconBg}`}
@@ -433,6 +593,7 @@ export const ProjectsSection: React.FC = () => {
                                 href={project.links.live}
                                 target="_blank"
                                 rel="noreferrer"
+                                onClick={(e) => e.stopPropagation()}
                                 title="View Live Deployment"
                                 aria-label={`Live demo for ${project.title}`}
                                 className={`p-2 rounded-full transition-colors ${theme.liveBg}`}
@@ -447,6 +608,28 @@ export const ProjectsSection: React.FC = () => {
                   );
                 })}
               </div>
+
+              {hasMoreProjects && (
+                <div className="flex justify-center pt-6">
+                  <button
+                    type="button"
+                    onClick={() => setShowAll((prev) => !prev)}
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-mustard hover:bg-mustard-rich text-ink font-mono text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer shadow-xs"
+                  >
+                    <span>
+                      {showAll
+                        ? 'Show Less'
+                        : `Show More (${filteredProjects.length - maxVisible} more)`}
+                    </span>
+                    <ArrowRight
+                      className={`w-3.5 h-3.5 transition-transform ${
+                        showAll ? '-rotate-90' : 'rotate-90'
+                      }`}
+                    />
+                  </button>
+                </div>
+              )}
+              </>
             )}
           </div>
         </div>

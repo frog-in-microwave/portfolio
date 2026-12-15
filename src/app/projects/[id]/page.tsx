@@ -168,12 +168,21 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
               <div className="lg:col-span-5">
                 {primaryThumb && (
-                  <div className="p-2 rounded-xl bg-mustard shadow-sm">
-                    <div className="relative aspect-video w-full rounded-lg bg-sand overflow-hidden">
+                  <div
+                    className={`p-2 rounded-xl bg-mustard shadow-sm ${
+                      project.mobile ? 'max-w-[260px] mx-auto' : ''
+                    }`}
+                  >
+                    <div
+                      className={`relative w-full rounded-lg bg-sand overflow-hidden ${
+                        project.mobile ? 'aspect-[9/16]' : 'aspect-video'
+                      }`}
+                    >
                       <CardImage
                         src={primaryThumb}
                         alt={project.title}
                         hoverEffect={false}
+                        className={project.mobile ? 'object-contain' : ''}
                       />
                     </div>
                   </div>
