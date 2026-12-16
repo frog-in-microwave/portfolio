@@ -222,6 +222,7 @@ export const ProjectMediaSlider: React.FC<ProjectMediaSliderProps> = ({
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    hasMovedRef.current = false;
     if (e.pointerType !== 'mouse' || e.button !== 0) return;
     const slider = sliderRef.current;
     if (!slider) return;
@@ -395,7 +396,7 @@ export const ProjectMediaSlider: React.FC<ProjectMediaSliderProps> = ({
           }`}
           style={{
             WebkitOverflowScrolling: 'touch',
-            touchAction: 'pan-y',
+            touchAction: 'pan-x pan-y',
           }}
         >
           {media.map((item, idx) => {
