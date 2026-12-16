@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   GraduationCap,
   Award,
@@ -302,67 +303,68 @@ export const EducationSection: React.FC = () => {
       </div>
 
       {/* Full View Certificate Lightbox */}
-      {activeCert && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 bg-ink/90 backdrop-blur-sm flex flex-col items-center justify-between p-3 sm:p-6 select-none"
-          onClick={() => setActiveCert(null)}
-        >
+      {activeCert &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            className="w-full max-w-5xl rounded-2xl bg-paper border border-ink/15 px-5 py-3 flex items-center justify-between gap-4 z-50 shadow-lg"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 z-[100] bg-ink/90 backdrop-blur-sm flex flex-col items-center justify-between p-3 sm:p-6 select-none"
+            onClick={() => setActiveCert(null)}
           >
-            <div className="flex items-center gap-3 min-w-0">
-              <span className="px-3 py-1 rounded-full bg-mustard text-[10px] font-mono font-bold uppercase tracking-wider text-ink shrink-0">
-                Official Credential
-              </span>
-              <div className="min-w-0">
-                <h4 className="font-serif text-sm sm:text-base font-bold text-ink truncate">
-                  {activeCert.title}
-                </h4>
-                <p className="text-[11px] font-mono text-ink-soft truncate">
-                  {activeCert.institution} • {activeCert.period}
-                </p>
+            <div
+              className="w-full max-w-5xl rounded-2xl bg-paper border border-ink/15 px-4 sm:px-5 py-2.5 sm:py-3 flex items-center justify-between gap-4 z-10 shadow-lg"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="px-3 py-1 rounded-full bg-mustard text-[10px] font-mono font-bold uppercase tracking-wider text-ink shrink-0">
+                  Official Credential
+                </span>
+                <div className="min-w-0">
+                  <h4 className="font-serif text-sm sm:text-base font-bold text-ink truncate">
+                    {activeCert.title}
+                  </h4>
+                  <p className="text-[11px] font-mono text-ink-soft truncate">
+                    {activeCert.institution} • {activeCert.period}
+                  </p>
+                </div>
               </div>
+
+              <button
+                type="button"
+                onClick={() => setActiveCert(null)}
+                className="p-2 rounded-full bg-sand hover:bg-ink hover:text-paper text-ink transition-colors cursor-pointer shrink-0"
+                title="Close Full Screen (Esc)"
+                aria-label="Close Full Screen"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setActiveCert(null)}
-              className="p-2 rounded-full bg-sand hover:bg-ink hover:text-paper text-ink transition-colors cursor-pointer shrink-0"
-              title="Close Full Screen (Esc)"
-              aria-label="Close Full Screen"
+            <div className="relative flex-1 w-full max-w-5xl flex items-center justify-center py-3 min-h-0">
+              <img
+                src={activeCert.certificateImage}
+                alt={`${activeCert.title} Certificate Full View`}
+                onClick={(e) => e.stopPropagation()}
+                className="max-h-[74vh] sm:max-h-[78vh] max-w-[92vw] sm:max-w-[85vw] w-auto h-auto object-contain rounded-2xl shadow-2xl bg-paper"
+              />
+            </div>
+
+            <div
+              className="w-full max-w-2xl px-4 py-2.5 rounded-2xl bg-paper border border-ink/15 text-center z-10 shadow-lg"
+              onClick={(e) => e.stopPropagation()}
             >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-
-          <div
-            className="relative flex-1 w-full max-w-5xl flex items-center justify-center py-3"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <img
-              src={activeCert.certificateImage}
-              alt={`${activeCert.title} Certificate Full View`}
-              className="max-h-[74vh] sm:max-h-[78vh] max-w-[92vw] sm:max-w-[85vw] w-auto h-auto object-contain rounded-2xl shadow-2xl bg-paper"
-            />
-          </div>
-
-          <div
-            className="w-full max-w-2xl px-4 py-2.5 rounded-2xl bg-paper border border-ink/15 text-center z-50 shadow-lg"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <p className="text-xs font-mono text-ink">
-              <span className="text-terracotta font-bold mr-2">Verified Credential:</span>
-              {activeCert.institution} — {activeCert.title} ({activeCert.period})
-            </p>
-            <p className="text-[10px] font-mono text-ink/60 mt-0.5">
-              Press <kbd className="px-1.5 py-0.5 rounded bg-sand text-ink">Esc</kbd> or click outside to close
-            </p>
-          </div>
-        </div>
-      )}
+              <p className="text-xs font-mono text-ink">
+                <span className="text-terracotta font-bold mr-2">Verified Credential:</span>
+                {activeCert.institution} — {activeCert.title} ({activeCert.period})
+              </p>
+              <p className="text-[10px] font-mono text-ink/60 mt-0.5">
+                Press <kbd className="px-1.5 py-0.5 rounded bg-sand text-ink">Esc</kbd> or click outside to close
+              </p>
+            </div>
+          </div>,
+          document.body
+        )}
     </section>
   );
 };
