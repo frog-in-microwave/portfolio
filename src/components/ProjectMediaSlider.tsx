@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useRef, useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ChevronLeft,
   ChevronRight,
@@ -544,106 +545,110 @@ export const ProjectMediaSlider: React.FC<ProjectMediaSliderProps> = ({
         </div>
       )}
 
-      {fullscreenIndex !== null && media[fullscreenIndex] && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 bg-ink/90 backdrop-blur-sm flex flex-col items-center justify-between p-3 sm:p-6 select-none"
-          onClick={() => setFullscreenIndex(null)}
-        >
+      {fullscreenIndex !== null &&
+        media[fullscreenIndex] &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            className="w-full max-w-6xl rounded-2xl bg-paper border border-ink/15 px-5 py-3 flex items-center justify-between gap-4 z-50"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 z-[100] bg-ink/90 backdrop-blur-sm flex flex-col items-center justify-between p-3 sm:p-6 select-none"
+            onClick={() => setFullscreenIndex(null)}
           >
-            <div className="flex items-center gap-3">
-              <span className="px-3 py-1 rounded-full bg-mustard text-xs font-mono font-bold text-ink">
-                {fullscreenIndex + 1} of {media.length}
-              </span>
-              <span className="text-xs font-mono font-bold text-ink hidden sm:inline">
-                {projectTitle}
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setFullscreenIndex(null)}
-              className="p-2 rounded-full bg-sand hover:bg-ink hover:text-paper text-ink transition-colors cursor-pointer"
-              title="Close Full Screen (Esc)"
-              aria-label="Close Full Screen"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-
-          <div
-            className="relative flex-1 w-full max-w-6xl flex items-center justify-center py-3"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {media.length > 1 && (
-              <button
-                type="button"
-                onClick={() =>
-                  setFullscreenIndex(Math.max(0, fullscreenIndex - 1))
-                }
-                disabled={fullscreenIndex === 0}
-                className={`absolute left-2 sm:left-4 z-50 p-3 rounded-full border transition-colors cursor-pointer ${
-                  fullscreenIndex === 0
-                    ? 'bg-paper/40 border-paper/20 text-ink/30 cursor-not-allowed'
-                    : 'bg-paper border-ink/15 text-ink hover:bg-mustard'
-                }`}
-                title="Previous Image (Left Arrow)"
-                aria-label="Previous Image"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-            )}
-
-            {media.length > 1 && (
-              <button
-                type="button"
-                onClick={() =>
-                  setFullscreenIndex(
-                    Math.min(media.length - 1, fullscreenIndex + 1)
-                  )
-                }
-                disabled={fullscreenIndex === media.length - 1}
-                className={`absolute right-2 sm:right-4 z-50 p-3 rounded-full border transition-colors cursor-pointer ${
-                  fullscreenIndex === media.length - 1
-                    ? 'bg-paper/40 border-paper/20 text-ink/30 cursor-not-allowed'
-                    : 'bg-paper border-ink/15 text-ink hover:bg-mustard'
-                }`}
-                title="Next Image (Right Arrow)"
-                aria-label="Next Image"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            )}
-
-            <img
-              src={media[fullscreenIndex].url}
-              alt={
-                media[fullscreenIndex].caption ||
-                `${projectTitle} full screen preview`
-              }
-              className="max-h-[72vh] sm:max-h-[78vh] max-w-[82vw] sm:max-w-[84vw] w-auto h-auto object-contain rounded-2xl shadow-2xl bg-paper"
-            />
-          </div>
-
-          {media[fullscreenIndex].caption && (
             <div
-              className="w-full max-w-2xl px-4 py-2.5 rounded-2xl bg-paper border border-ink/15 text-center z-50"
+              className="w-full max-w-6xl rounded-2xl bg-paper border border-ink/15 px-4 sm:px-5 py-2.5 sm:py-3 flex items-center justify-between gap-4 z-10"
               onClick={(e) => e.stopPropagation()}
             >
-              <p className="text-xs font-mono text-ink leading-relaxed">
-                <span className="text-terracotta font-bold mr-2">
-                  Fig {fullscreenIndex + 1}.0:
+              <div className="flex items-center gap-3">
+                <span className="px-3 py-1 rounded-full bg-mustard text-xs font-mono font-bold text-ink">
+                  {fullscreenIndex + 1} of {media.length}
                 </span>
-                {media[fullscreenIndex].caption}
-              </p>
+                <span className="text-xs font-mono font-bold text-ink hidden sm:inline">
+                  {projectTitle}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setFullscreenIndex(null)}
+                className="p-2 rounded-full bg-sand hover:bg-ink hover:text-paper text-ink transition-colors cursor-pointer"
+                title="Close Full Screen (Esc)"
+                aria-label="Close Full Screen"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
-          )}
-        </div>
-      )}
+
+            <div className="relative flex-1 w-full max-w-6xl flex items-center justify-center py-3 min-h-0">
+              {media.length > 1 && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setFullscreenIndex(Math.max(0, fullscreenIndex - 1));
+                  }}
+                  disabled={fullscreenIndex === 0}
+                  className={`absolute left-2 sm:left-4 z-10 p-3 rounded-full border transition-colors cursor-pointer ${
+                    fullscreenIndex === 0
+                      ? 'bg-paper/40 border-paper/20 text-ink/30 cursor-not-allowed'
+                      : 'bg-paper border-ink/15 text-ink hover:bg-mustard'
+                  }`}
+                  title="Previous Image (Left Arrow)"
+                  aria-label="Previous Image"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+              )}
+
+              {media.length > 1 && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setFullscreenIndex(
+                      Math.min(media.length - 1, fullscreenIndex + 1)
+                    );
+                  }}
+                  disabled={fullscreenIndex === media.length - 1}
+                  className={`absolute right-2 sm:right-4 z-10 p-3 rounded-full border transition-colors cursor-pointer ${
+                    fullscreenIndex === media.length - 1
+                      ? 'bg-paper/40 border-paper/20 text-ink/30 cursor-not-allowed'
+                      : 'bg-paper border-ink/15 text-ink hover:bg-mustard'
+                  }`}
+                  title="Next Image (Right Arrow)"
+                  aria-label="Next Image"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              )}
+
+              <img
+                src={media[fullscreenIndex].url}
+                alt={
+                  media[fullscreenIndex].caption ||
+                  `${projectTitle} full screen preview`
+                }
+                onClick={(e) => e.stopPropagation()}
+                className="max-h-[72vh] sm:max-h-[78vh] max-w-[82vw] sm:max-w-[84vw] w-auto h-auto object-contain rounded-2xl shadow-2xl bg-paper"
+              />
+            </div>
+
+            {media[fullscreenIndex].caption && (
+              <div
+                className="w-full max-w-2xl px-4 py-2.5 rounded-2xl bg-paper border border-ink/15 text-center z-10"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <p className="text-xs font-mono text-ink leading-relaxed">
+                  <span className="text-terracotta font-bold mr-2">
+                    Fig {fullscreenIndex + 1}.0:
+                  </span>
+                  {media[fullscreenIndex].caption}
+                </p>
+              </div>
+            )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 };
